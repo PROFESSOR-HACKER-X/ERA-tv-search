@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TV Show Search — ERA TECH TOOLS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#d9d9d9;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px}
+.wrap{max-width:640px;margin:0 auto}
+.back{display:inline-block;color:#c0c0c0;text-decoration:none;font-size:14px;margin-bottom:12px}
+h1{font-size:22px;color:#f0f0f0;margin-bottom:4px}
+.sub{color:#8a8a8a;font-size:13px;margin-bottom:16px}
+.card{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:16px;margin-bottom:14px;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+input{width:100%;background:#1a1a1a;border:1px solid #333;border-radius:10px;color:#eee;padding:12px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:#c0c0c0;box-shadow:0 0 0 3px rgba(192,192,192,.15)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1 1 30%;background:#c0c0c0;color:#000;border:none;border-radius:10px;font-weight:700;font-size:14px;min-height:44px;padding:10px 8px;cursor:pointer;transition:transform .1s;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:active{transform:scale(.97)}
+.btn.dark{background:#222;color:#d9d9d9;border:1px solid #3a3a3a}
+.btn.on{background:#c0c0c0;color:#000;border-color:#c0c0c0}
+.btn:disabled{opacity:.5}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px}
+.mut{color:#8a8a8a;font-size:13px}
+.item{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;padding:12px;margin-bottom:10px;animation:fadeUp .3s ease both}
+.item h3{font-size:15px;color:#f0f0f0;margin-bottom:2px}
+.item p{font-size:13px;color:#b5b5b5;line-height:1.5}
+.item a{color:#c0c0c0}
+.tag{display:inline-block;background:#222;border:1px solid #3a3a3a;border-radius:20px;padding:2px 10px;font-size:11px;color:#c0c0c0;margin:4px 2px 0 0}
+code{background:#0d0d0d;border:1px solid #2a2a2a;border-radius:6px;padding:2px 7px;font-size:12px;color:#e8e8e8}
+img.thumb{width:100%;border-radius:8px;border:1px solid #2a2a2a;display:block;margin-bottom:8px}
+img.av{width:64px;height:64px;border-radius:50%;border:2px solid #3a3a3a}
+.big{font-size:34px;color:#f0f0f0;font-weight:700}
+footer{text-align:center;margin-top:22px;padding-bottom:10px}
+.brand{color:#8a8a8a;font-size:12px;line-height:1.7;margin-bottom:12px}
+.ch-btn{display:inline-flex;align-items:center;justify-content:center;background:#c0c0c0;color:#000;font-weight:700;padding:13px 22px;border-radius:10px;min-height:48px;text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← Back to Tools</a>
+<h1>TV Show Search</h1>
+<div class="sub">Search TV shows with ratings, genres and summaries, plus today's US schedule.</div>
+<div class="card">
+<input id="q" type="text" placeholder="Show name, e.g. Breaking Bad, Money Heist, Ertugrul">
+<div class="btnrow">
+<button class="btn" id="go">Search Shows</button>
+<button class="btn dark" id="today">On Air Today</button>
+</div>
+<div class="err" id="err"></div>
+<div class="mut" id="count" style="margin-top:10px"></div>
+<div id="res" style="margin-top:10px"></div>
+</div>
+<footer>
+<div class="brand">DEVELOPER : PROFESSOR | PARI<br>TEAM : ERA | FAMILY</div>
+<a class="ch-btn" href="https://whatsapp.com/channel/0029VbBGjOwHLHQS9vUIIl27" target="_blank" rel="noopener">★ Join WhatsApp Channel</a>
+</footer>
+</div>
+<script>
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmt(n){n=Number(n||0);if(n>=1000000)return (n/1000000).toFixed(1)+'M';if(n>=1000)return (n/1000).toFixed(1)+'K';return ''+n;}
+function strip(html){var t=document.createElement('div');t.innerHTML=html||'';return t.textContent||'';}
+function showCard(s){
+var h='<div class="item">';
+if(s.image&&s.image.medium)h+='<img class="thumb" src="'+esc(s.image.medium)+'" alt="">';
+h+='<h3>'+esc(s.name)+'</h3>';
+h+='<div>';
+if(s.rating&&s.rating.average)h+='<span class="tag">Rating '+s.rating.average+'/10</span>';
+if(s.status)h+='<span class="tag">'+esc(s.status)+'</span>';
+if(s.premiered)h+='<span class="tag">Since '+esc(String(s.premiered).slice(0,4))+'</span>';
+(s.genres||[]).forEach(function(g){h+='<span class="tag">'+esc(g)+'</span>';});
+h+='</div>';
+if(s.network&&s.network.name)h+='<p class="mut" style="margin-top:6px">Network: '+esc(s.network.name)+'</p>';
+var sum=strip(s.summary);if(sum)h+='<p style="margin-top:6px">'+esc(sum.slice(0,320))+(sum.length>320?'...':'')+'</p>';
+h+='<div class="btnrow"><a class="btn dark" target="_blank" rel="noopener" href="'+esc(s.url)+'">Full Details</a></div>';
+h+='</div>';return h;
+}
+async function search(){
+var q=$('q').value.trim();if(!q){$('err').textContent='Type a show name first.';return;}
+$('go').disabled=true;$('err').textContent='';$('count').textContent='Searching shows...';$('res').innerHTML='';
+try{
+var r=await fetch('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q));
+if(!r.ok)throw new Error('TV API returned '+r.status);
+var d=await r.json();
+if(!d.length){$('count').textContent='No shows found. Try another name.';$('go').disabled=false;return;}
+$('count').textContent=d.length+' show(s) found.';
+$('res').innerHTML=d.map(function(x){return showCard(x.show);}).join('');
+}catch(e){$('err').textContent='Search failed: '+e.message;$('count').textContent='';}
+$('go').disabled=false;
+}
+async function today(){
+$('today').disabled=true;$('err').textContent='';$('count').textContent='Loading today schedule (US)...';$('res').innerHTML='';
+try{
+var dt=new Date();var ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+var r=await fetch('https://api.tvmaze.com/schedule?country=US&date='+ds);
+if(!r.ok)throw new Error('TV API returned '+r.status);
+var d=await r.json();
+$('count').textContent=d.length+' episode(s) airing today in the US ('+ds+'). Showing first 20.';
+$('res').innerHTML=d.slice(0,20).map(function(ep){
+var s=ep.show||{};
+var h='<div class="item"><h3>'+esc(s.name||'Unknown')+'</h3>';
+h+='<p>'+esc(ep.name||'')+'</p>';
+h+='<div><span class="tag">'+esc(ep.airtime||'')+'</span><span class="tag">S'+(ep.season||'?')+' E'+(ep.number||'?')+'</span>';
+if(s.network&&s.network.name)h+='<span class="tag">'+esc(s.network.name)+'</span>';
+h+='</div></div>';return h;
+}).join('');
+}catch(e){$('err').textContent='Schedule failed: '+e.message;$('count').textContent='';}
+$('today').disabled=false;
+}
+$('go').addEventListener('click',search);
+$('today').addEventListener('click',today);
+$('q').addEventListener('keydown',function(e){if(e.key==='Enter')search();});
+
+</script>
+</body>
+</html>
